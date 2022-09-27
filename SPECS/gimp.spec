@@ -88,8 +88,8 @@ Summary:        GNU Image Manipulation Program
 Name:           gimp
 Epoch:          2
 Version:        2.99.8
-%global rel 2
-Release:        %{?prerelprefix}%{rel}%{dotprerel}%{dotgitrev}%{?dist}.1
+%global rel 3
+Release:        %{?prerelprefix}%{rel}%{dotprerel}%{dotgitrev}%{?dist}
 
 # Compute some version related macros.
 # Ugly, need to get quoting percent signs straight.
@@ -243,6 +243,12 @@ Patch3:         gimp-2.10.18-no-phone-home-default.patch
 # no luajit available in RHEL-9
 Patch4:         gimp-remove-lua.patch
 
+# CVE-2022-30067
+Patch5:         gimp-CVE-2022-30067.patch
+
+# CVE-2022-32990
+Patch6:         gimp-CVE-2022-32990.patch
+
 # use external help browser directly if help browser plug-in is not built
 Patch100:       gimp-2.10.24-external-help-browser.patch
 
@@ -346,6 +352,8 @@ EOF
 
 %patch2 -p1 -b .font-default
 %patch4 -p1 -b .remove-lua
+%patch5 -p1 -b .CVE-2022-30067
+%patch6 -p1 -b .CVE-2022-32990
 
 %if ! %{with helpbrowser}
 #%patch100 -p1 -b .external-help-browser
@@ -728,8 +736,9 @@ make check %{?_smp_mflags}
 %endif
 
 %changelog
-* Wed Mar 16 2022 Josef Ridky <jridky@redhat.com> - 2:2.99.8-2.1
-- Bump spec for RHEL-9.0.0 build
+* Mon Jul 18 2022 Josef Ridky <jridky@redhat.com> - 2:2.99.8-3
+- fix CVE-2022-30067
+- fix CVE-2022-32990
 
 * Wed Mar 09 2022 Josef Ridky <jridky@redhat.com> - 2:2.99.8-2
 - Remove luajit requirement
