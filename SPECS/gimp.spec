@@ -75,7 +75,7 @@ Summary:        GNU Image Manipulation Program
 Name:           gimp
 Epoch:          2
 Version:        2.8.22
-Release:        %{?prerelprefix}15%{dotprerel}%{dotgitrev}%{?dist}
+Release:        %{?prerelprefix}24%{dotprerel}%{dotgitrev}%{?dist}
 
 # Compute some version related macros.
 # Ugly, need to get quoting percent signs straight.
@@ -210,11 +210,10 @@ Patch7: gimp-2.8.22-CVE-2017-17788.patch
 Patch8: gimp-2.8.22-CVE-2017-17789.patch
 
 Patch9: gimp-2.8.22-python.patch
-# For the Flatpak build, where we don't launch a "gimp" binary directly
-# it's important to have GIMP in the desktop file keywords so that you
-# can search for "gimp" in the GNOME activities overview.
-Patch10: gimp-2.8.22-gimp-keyword.patch
-
+Patch10: gimp-CVE-2022-30067.patch
+Patch11: gimp-CVE-2022-32990.patch
+Patch12: gimp-buffer-overflow.patch
+Patch13: gimp-2.8.22-python-path.patch
 # use external help browser directly if help browser plug-in is not built
 Patch100:       gimp-2.8.6-external-help-browser.patch
 
@@ -308,8 +307,10 @@ EOF
 %patch7 -p1 -b .CVE-17788
 %patch8 -p1 -b .CVE-17789
 %patch9 -p1
-%patch10 -p1 -b .gimp-keyword
-
+%patch10 -p1 -b .CVE-2022-30067
+%patch11 -p1 -b .CVE-2022-32990
+%patch12 -p1 -b .buffer-overflow
+%patch13 -p1 -b .python-path
 %if ! %{with helpbrowser}
 %patch100 -p1 -b .external-help-browser
 %endif
@@ -497,9 +498,9 @@ ln -snf gimprc-%{binver}.5 %{buildroot}/%{_mandir}/man5/gimprc.5
 # Hardcode python interpreter in shipped python plug-ins. This actually has no
 # effect because gimp maps hashbangs with and without the /usr/bin/env detour
 # to the system python interpreter, but this will avoid false alarms.
-grep -E -rl '^#!\s*/usr/bin/env\s+python' --include=\*.py "%{buildroot}" |
+grep -E -rl '^#!\s*%{_bindir}/env\s+python' --include=\*.py "%{buildroot}" |
     while read file; do
-        sed -r '1s,^#!\s*/usr/bin/env\s+python(2?)(\s|$),#!%{__python2}\2,' -i "$file"
+        sed -r '1s,^#!\s*%{_bindir}/env\s+python(2\?),#!%{__python2},' -i "$file"
     done
 %endif
 
@@ -648,6 +649,31 @@ make check
 %endif
 
 %changelog
+* Fri Feb 17 2023 Josef Ridky <jridky@redhat.com> - 2:2.8.22-24
+- fallback to RPM gegl
+
+* Fri Feb 17 2023 Josef Ridky <jridky@redhat.com> - 2:2.8.22-23
+- enforce gegl04
+
+* Fri Feb 17 2023 Josef Ridky <jridky@redhat.com> - 2:2.8.22-22
+- change gegl requirement to  gegl04
+
+* Thu Feb 16 2023 Josef Ridky <jridky@redhat.com> - 2:2.8.22-21
+- set manual shebang in python files
+
+* Thu Feb 16 2023 Josef Ridky <jridky@redhat.com> - 2:2.8.22-20
+- fix python path in source code
+
+* Wed Jan 11 2023 Josef Ridky <jridky@redhat.com> - 2:2.8.22-19
+- fix CVE-2022-32990 (#2104192)
+- fix buffer overflow (#2143177)
+
+* Tue Dec 06 2022 Josef Ridky <jridky@redhat.com> - 2:2.8.22-18
+- fix CVE-2022-30067 (#2091200)
+
+* Mon Aug 29 2022 Josef Ridky <jridky@redhat.com> - 2:2.8.22-17
+- spec bump
+
 * Wed Sep 12 2018 Josef Ridky <jridky@redhat.com> - 2:2.8.22-15
 - rebuild for removing pygtk2-libglade
 
